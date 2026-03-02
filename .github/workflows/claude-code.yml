@@ -1,0 +1,29 @@
+name: Claude Code Automation
+
+on:
+  issues:
+    types: [opened, assigned, labeled] # 当 Issue 被创建、指派或打上特定标签时触发
+  issue_comment:
+    types: [created] # 当有人在 Issue 下评论时触发
+
+jobs:
+  claude-code-job:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # 允许提交代码
+      pull-requests: write  # 允许创建 PR
+      issues: write         # 允许评论 Issue
+      actions: read         # 允许读取工作流信息
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@latest # 或者使用具体的版本号
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # 可选：限制只有特定标签才触发，避免每条 Issue 都运行
+          # trigger_labels: "ai-task,bug-fix" 
+          # 可选：自定义系统提示词
+          # prompt: "请根据 Issue 描述修复 bug 或实现功能，并创建 PR。"
